@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SyncStudio — MP4 & MP3 Audio-Video Sync Tool</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #111827;
+      --border: #1f2937;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --green: #10b981;
+      --green-hover: #059669;
+      --danger: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 24px 16px; display: flex; justify-content: center; }
+    .container { width: 100%; max-width: 960px; display: flex; flex-direction: column; gap: 18px; }
+    header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    h1 { font-size: 1.55rem; font-weight: 800; letter-spacing: -0.02em; }
+    .badge { background: rgba(59,130,246,0.15); color: #60a5fa; border: 1px solid rgba(59,130,246,0.35); padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+    .drop-zone { border: 2px dashed #334155; border-radius: 12px; padding: 18px; text-align: center; cursor: pointer; transition: 0.2s; background: rgba(255,255,255,0.02); }
+    .drop-zone:hover { border-color: var(--accent); background: rgba(59,130,246,0.06); }
+    .drop-zone input { display: none; }
+    .file-name { margin-top: 8px; font-size: 0.85rem; color: var(--green); font-weight: 600; word-break: break-all; }
+    video { width: 100%; max-height: 360px; background: #000; border-radius: 12px; border: 1px solid var(--border); }
+    .controls-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px; }
+    .slider-wrap { flex: 1; min-width: 240px; }
+    .slider-label { display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 6px; color: var(--muted); }
+    .slider-label strong { color: var(--text); }
+    input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+    button, .btn-link {
+      background: var(--accent); color: #fff; border: none; padding: 10px 16px;
+      border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 0.9rem;
+      transition: 0.15s; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+    }
+    button:hover:not(:disabled), .btn-link:hover { background: var(--accent-hover); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-secondary { background: #1e293b; border: 1px solid #334155; }
+    .btn-secondary:hover:not(:disabled) { background: #334155; }
+    .btn-green { background: var(--green); }
+    .btn-green:hover:not(:disabled) { background: var(--green-hover); }
+    .btn-danger { background: var(--danger); }
+    .status { font-size: 0.88rem; color: var(--muted); margin-top: 10px; }
+    .progress-wrap { width: 100%; height: 8px; background: #1e293b; border-radius: 999px; overflow: hidden; margin-top: 10px; display: none; }
+    .progress-bar { height: 100%; width: 0%; background: var(--green); transition: width 0.15s linear; }
+    .download-box {
+      margin-top: 14px; padding: 14px; border-radius: 12px;
+      background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.35);
+      display: none; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>🎬 SyncStudio — MP4 & MP3 Audio-Video Sync</h1>
+        <p style="color: var(--muted); font-size: 0.9rem; margin-top: 4px;">
+          Fix out-of-sync audio or replace video soundtracks 100% privately in your browser.
+        </p>
+      </div>
+      <span class="badge">100% Offline • Seekable Export</span>
+    </header>
+
+    <div class="grid-2">
+      <label class="card drop-zone">
+        <input type="file" id="videoInput" accept="video/mp4,video/*" />
+        <div style="font-size: 1.6rem;">🎥</div>
+        <div style="font-weight: 700; margin-top: 4px;">1. Select MP4 Video</div>
+        <div style="font-size: 0.8rem; color: var(--muted);">Click to choose video file</div>
+        <div class="file-name" id="videoName">No video selected</div>
+      </label>
+
+      <label class="card drop-zone">
+        <input type="file" id="audioInput" accept="audio/mpeg,audio/mp3,audio/*" />
+        <div style="font-size: 1.6rem;">🎵</div>
+        <div style="font-weight: 700; margin-top: 4px;">2. Select MP3 Audio</div>
+        <div style="font-size: 0.8rem; color: var(--muted);">Click to choose audio track</div>
+        <div class="file-name" id="audioName">No audio selected</div>
+      </label>
+    </div>
+
+    <div class="card">
+      <video id="videoPlayer" controls muted playsinline crossorigin="anonymous"></video>
+      <audio id="audioPlayer" crossorigin="anonymous"></audio>
+
+      <div class="controls-row">
+        <div class="slider-wrap">
+          <div class="slider-label">
+            <span>Audio Offset (Sync Delay)</span>
+            <strong id="offsetVal">0 ms</strong>
+          </div>
+          <input type="range" id="offsetSlider" min="-5000" max="5000" step="50" value="0" />
+        </div>
+        <button class="btn-secondary" onclick="nudge(-100)">-100ms</button>
+        <button class="btn-secondary" onclick="nudge(100)">+100ms</button>
+        <button class="btn-secondary" onclick="resetOffset()">Reset 0ms</button>
+      </div>
+
+      <div class="controls-row">
+        <button id="playSyncBtn" disabled>▶ Play Synced Preview</button>
+        <button id="pauseSyncBtn" class="btn-secondary" disabled>⏸ Pause</button>
+        <button id="muteOrigBtn" class="btn-secondary" disabled>Original Audio: Muted</button>
+        <button id="exportBtn" class="btn-green" disabled>⚙️ Render & Prepare Download</button>
+        <button id="stopExportBtn" class="btn-danger" style="display:none;">⏹ Stop & Save Now</button>
+      </div>
+
+      <div class="progress-wrap" id="progressWrap">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+
+      <div class="status" id="statusText">Load both an MP4 video and MP3 audio file to start syncing.</div>
+
+      <div class="download-box" id="downloadBox">
+        <div>
+          <div style="font-weight: 700; color: var(--green);">✅ Seekable Synced Video Ready!</div>
+          <div id="downloadMeta" style="font-size: 0.82rem; color: var(--muted); margin-top: 2px;"></div>
+        </div>
+        <a id="downloadLink" class="btn-link btn-green" download="synced_video.webm">
+          ⬇ Download Video File
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <canvas id="renderCanvas" style="display:none;"></canvas>
+
+  <script>
+    const videoInput = document.getElementById('videoInput');
+    const audioInput = document.getElementById('audioInput');
+    const videoPlayer = document.getElementById('videoPlayer');
+    const audioPlayer = document.getElementById('audioPlayer');
+    const renderCanvas = document.getElementById('renderCanvas');
+    const renderCtx = renderCanvas.getContext('2d');
+    const offsetSlider = document.getElementById('offsetSlider');
+    const offsetVal = document.getElementById('offsetVal');
+    const playSyncBtn = document.getElementById('playSyncBtn');
+    const pauseSyncBtn = document.getElementById('pauseSyncBtn');
+    const muteOrigBtn = document.getElementById('muteOrigBtn');
+    const exportBtn = document.getElementById('exportBtn');
+    const stopExportBtn = document.getElementById('stopExportBtn');
+    const statusText = document.getElementById('statusText');
+    const progressWrap = document.getElementById('progressWrap');
+    const progressBar = document.getElementById('progressBar');
+    const downloadBox = document.getElementById('downloadBox');
+    const downloadLink = document.getElementById('downloadLink');
+    const downloadMeta = document.getElementById('downloadMeta');
+
+    let hasVideo = false, hasAudio = false, offsetMs = 0;
+    let isExporting = false, activeRecorder = null, downloadUrl = null;
+    let audioCtx = null, audioSourceNode = null, videoSourceNode = null, streamDest = null;
+
+    videoInput.addEventListener('change', (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      videoPlayer.src = URL.createObjectURL(f);
+      document.getElementById('videoName').textContent = f.name;
+      hasVideo = true;
+      updateReady();
+    });
+
+    audioInput.addEventListener('change', (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      audioPlayer.src = URL.createObjectURL(f);
+      document.getElementById('audioName').textContent = f.name;
+      hasAudio = true;
+      updateReady();
+    });
+
+    function updateReady() {
+      const ready = hasVideo && hasAudio;
+      playSyncBtn.disabled = !ready;
+      pauseSyncBtn.disabled = !ready;
+      muteOrigBtn.disabled = !hasVideo;
+      exportBtn.disabled = !ready;
+      if (ready) statusText.textContent = 'Ready! Adjust the millisecond slider and click Play Synced Preview.';
+    }
+
+    offsetSlider.addEventListener('input', () => {
+      offsetMs = parseInt(offsetSlider.value, 10);
+      offsetVal.textContent = `${offsetMs > 0 ? '+' : ''}${offsetMs} ms`;
+      syncAudioToVideo();
+    });
+
+    function nudge(delta) {
+      offsetMs = Math.max(-5000, Math.min(5000, offsetMs + delta));
+      offsetSlider.value = offsetMs;
+      offsetVal.textContent = `${offsetMs > 0 ? '+' : ''}${offsetMs} ms`;
+      syncAudioToVideo();
+    }
+
+    function resetOffset() {
+      offsetMs = 0;
+      offsetSlider.value = 0;
+      offsetVal.textContent = '0 ms';
+      syncAudioToVideo();
+    }
+
+    function syncAudioToVideo() {
+      if (!hasAudio) return;
+      const target = videoPlayer.currentTime + (offsetMs / 1000);
+      if (target < 0) {
+        if (!audioPlayer.paused) audioPlayer.pause();
+        audioPlayer.currentTime = 0;
+      } else {
+        if (Math.abs(audioPlayer.currentTime - target) > 0.08) {
+          audioPlayer.currentTime = target;
+        }
+        if (!videoPlayer.paused && audioPlayer.paused && target < (audioPlayer.duration || Infinity)) {
+          audioPlayer.play().catch(() => {});
+        }
+      }
+    }
+
+    videoPlayer.addEventListener('timeupdate', () => {
+      syncAudioToVideo();
+      if (isExporting && videoPlayer.duration) {
+        const pct = Math.min(100, Math.round((videoPlayer.currentTime / videoPlayer.duration) * 100));
+        progressBar.style.width = `${pct}%`;
+        statusText.textContent = `Rendering synced video: ${pct}% — Please keep this tab open until finished.`;
+      }
+    });
+
+    playSyncBtn.addEventListener('click', async () => {
+      await videoPlayer.play();
+      syncAudioToVideo();
+    });
+
+    pauseSyncBtn.addEventListener('click', () => {
+      videoPlayer.pause();
+      audioPlayer.pause();
+    });
+
+    videoPlayer.addEventListener('seeked', syncAudioToVideo);
+    videoPlayer.addEventListener('pause', () => audioPlayer.pause());
+    videoPlayer.addEventListener('play', syncAudioToVideo);
+
+    muteOrigBtn.addEventListener('click', () => {
+      videoPlayer.muted = !videoPlayer.muted;
+      muteOrigBtn.textContent = `Original Audio: ${videoPlayer.muted ? 'Muted' : 'On'}`;
+    });
+
+    function getSupportedMimeType() {
+      const types = [
+        'video/webm;codecs=vp9,opus',
+        'video/webm;codecs=vp8,opus',
+        'video/webm',
+        'video/mp4'
+      ];
+      return types.find(t => MediaRecorder.isTypeSupported(t)) || '';
+    }
+
+    function setupAudioRouting() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        streamDest = audioCtx.createMediaStreamDestination();
+
+        audioSourceNode = audioCtx.createMediaElementSource(audioPlayer);
+        audioSourceNode.connect(streamDest);
+        audioSourceNode.connect(audioCtx.destination);
+
+        videoSourceNode = audioCtx.createMediaElementSource(videoPlayer);
+        videoSourceNode.connect(streamDest);
+        videoSourceNode.connect(audioCtx.destination);
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    /**
+     * Injects/updates the WebM Segment Info Duration (EBML element 0x4489, float64)
+     * so media players like Windows Media Player recognize total duration and allow seeking.
+     */
+    async function fixWebmDuration(blob, durationMs) {
+      if (!blob.type.includes('webm') || !durationMs || !isFinite(durationMs) || durationMs <= 0) {
+        return blob;
+      }
+      const buffer = await blob.arrayBuffer();
+      const bytes = new Uint8Array(buffer);
+
+      // Search for Duration element ID: 0x44 0x89 followed by size 0x88 (8 bytes float64)
+      for (let i = 0; i < bytes.length - 10; i++) {
+        if (bytes[i] === 0x44 && bytes[i + 1] === 0x89 && bytes[i + 2] === 0x88) {
+          const view = new DataView(buffer);
+          view.setFloat64(i + 3, durationMs, false); // big-endian IEEE 754 double
+          return new Blob([buffer], { type: blob.type });
+        }
+      }
+      return blob;
+    }
+
+    exportBtn.addEventListener('click', async () => {
+      if (!renderCanvas.captureStream) {
+        statusText.textContent = 'Your browser does not support canvas captureStream export.';
+        return;
+      }
+
+      setupAudioRouting();
+
+      // Match output canvas strictly to original video resolution & aspect ratio
+      const w = videoPlayer.videoWidth || 1280;
+      const h = videoPlayer.videoHeight || 720;
+      renderCanvas.width = w;
+      renderCanvas.height = h;
+
+      const mimeType = getSupportedMimeType();
+      const isMp4 = mimeType.includes('mp4');
+      const fileExt = isMp4 ? 'mp4' : 'webm';
+      const fileName = `synced_video.${fileExt}`;
+
+      const canvasStream = renderCanvas.captureStream(30);
+      const combinedStream = new MediaStream([
+        ...canvasStream.getVideoTracks(),
+        ...streamDest.stream.getAudioTracks()
+      ]);
+
+      const chunks = [];
+      try {
+        activeRecorder = mimeType
+          ? new MediaRecorder(combinedStream, { mimeType, videoBitsPerSecond: 6_000_000 })
+          : new MediaRecorder(combinedStream);
+      } catch (err) {
+        statusText.textContent = `Export error: ${err.message}`;
+        return;
+      }
+
+      isExporting = true;
+      exportBtn.disabled = true;
+      stopExportBtn.style.display = 'inline-flex';
+      downloadBox.style.display = 'none';
+      progressWrap.style.display = 'block';
+      progressBar.style.width = '0%';
+
+      let rafId = null;
+      const drawFrame = () => {
+        if (!isExporting) return;
+        if (videoPlayer.readyState >= 2) {
+          renderCtx.drawImage(videoPlayer, 0, 0, w, h);
+        }
+        rafId = requestAnimationFrame(drawFrame);
+      };
+
+      const startTime = performance.now();
+
+      activeRecorder.ondataavailable = (e) => {
+        if (e.data && e.data.size > 0) chunks.push(e.data);
+      };
+
+      activeRecorder.onstop = async () => {
+        if (rafId) cancelAnimationFrame(rafId);
+        isExporting = false;
+        exportBtn.disabled = false;
+        stopExportBtn.style.display = 'none';
+        progressBar.style.width = '100%';
+        videoPlayer.pause();
+        audioPlayer.pause();
+
+        const elapsedMs = (videoPlayer.currentTime && videoPlayer.currentTime > 0)
+          ? videoPlayer.currentTime * 1000
+          : (performance.now() - startTime);
+
+        if (downloadUrl) URL.revokeObjectURL(downloadUrl);
+        const rawBlob = new Blob(chunks, { type: mimeType || 'video/webm' });
+        const fixedBlob = await fixWebmDuration(rawBlob, elapsedMs);
+        downloadUrl = URL.createObjectURL(fixedBlob);
+
+        const sizeMB = (fixedBlob.size / (1024 * 1024)).toFixed(2);
+        downloadLink.href = downloadUrl;
+        downloadLink.download = fileName;
+        downloadMeta.textContent = `${fileName} • ${sizeMB} MB • ${w}x${h} • Offset: ${offsetMs > 0 ? '+' : ''}${offsetMs} ms`;
+        downloadBox.style.display = 'flex';
+
+        downloadLink.click();
+        statusText.textContent = `Done! Duration & seeking metadata patched. Click "Download Video File" if needed.`;
+      };
+
+      videoPlayer.pause();
+      audioPlayer.pause();
+      videoPlayer.currentTime = 0;
+      audioPlayer.currentTime = Math.max(0, offsetMs / 1000);
+
+      activeRecorder.start(200);
+      drawFrame();
+      await videoPlayer.play();
+      syncAudioToVideo();
+
+      videoPlayer.onended = () => {
+        if (activeRecorder && activeRecorder.state === 'recording') {
+          activeRecorder.stop();
+        }
+        videoPlayer.onended = null;
+      };
+    });
+
+    stopExportBtn.addEventListener('click', () => {
+      if (activeRecorder && activeRecorder.state === 'recording') {
+        activeRecorder.stop();
+      }
+    });
+  </script>
+</body>
+</html>

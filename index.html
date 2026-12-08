@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SyncStudio — MP4 & MP3 Audio-Video Sync Tool</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #111827;
+      --border: #1f2937;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --green: #10b981;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 24px 16px; display: flex; justify-content: center; }
+    .container { width: 100%; max-width: 960px; display: flex; flex-direction: column; gap: 18px; }
+    header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    h1 { font-size: 1.55rem; font-weight: 800; letter-spacing: -0.02em; }
+    .badge { background: rgba(59,130,246,0.15); color: #60a5fa; border: 1px solid rgba(59,130,246,0.35); padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+    .drop-zone { border: 2px dashed #334155; border-radius: 12px; padding: 18px; text-align: center; cursor: pointer; transition: 0.2s; background: rgba(255,255,255,0.02); }
+    .drop-zone:hover { border-color: var(--accent); background: rgba(59,130,246,0.06); }
+    .drop-zone input { display: none; }
+    .file-name { margin-top: 8px; font-size: 0.85rem; color: var(--green); font-weight: 600; word-break: break-all; }
+    video { width: 100%; max-height: 360px; background: #000; border-radius: 12px; border: 1px solid var(--border); }
+    .controls-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 12px; }
+    .slider-wrap { flex: 1; min-width: 240px; }
+    .slider-label { display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 6px; color: var(--muted); }
+    .slider-label strong { color: var(--text); }
+    input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+    button { background: var(--accent); color: #fff; border: none; padding: 10px 16px; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 0.9rem; transition: 0.15s; }
+    button:hover:not(:disabled) { background: var(--accent-hover); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-secondary { background: #1e293b; border: 1px solid #334155; }
+    .btn-secondary:hover:not(:disabled) { background: #334155; }
+    .btn-green { background: var(--green); }
+    .btn-green:hover:not(:disabled) { background: #059669; }
+    .status { font-size: 0.85rem; color: var(--muted); margin-top: 8px; }
+  </style>
+  <style>
+    .ad-slot {
+      width: 100%;
+      min-height: 94px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px;
+      overflow-x: auto;
+    }
+    .page-layout {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 16px;
+    }
+    .side-col {
+      display: none;
+      flex-direction: row;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .side-ad {
+      display: flex;
+      width: 102px;
+      height: 740px;
+      flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      align-items: center;
+      justify-content: center;
+    }
+    .side-ad-inner {
+      width: 728px;
+      height: 90px;
+      flex-shrink: 0;
+    }
+    .side-col.left .side-ad-inner { transform: rotate(-90deg); }
+    .side-col.right .side-ad-inner { transform: rotate(90deg); }
+    @media (min-width: 1180px) {
+      .side-col { display: flex; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-layout">
+    <!-- Adsterra Left Y-Axis Banner Ads (3x) -->
+    <aside class="side-col left">
+      <div class="side-ad">
+        <div class="side-ad-inner">
+          <script>
+            atOptions = { 'key' : 'bf2d92b906e54d79a2db117fdfbd02d8', 'format' : 'iframe', 'height' : 90, 'width' : 728, 'params' : {} };
+          </script>
+          <script data-cfasync="false" src="https://bicea.org/22/bf2d92b906e54d79a2db117fdfbd02d8"></script>
+        </div>
+      </div>
+      <div class="side-ad">
+        <div class="side-ad-inner">
+          <script>
+            atOptions = { 'key' : 'bf2d92b906e54d79a2db117fdfbd02d8', 'format' : 'iframe', 'height' : 90, 'width' : 728, 'params' : {} };
+          </script>
+          <script data-cfasync="false" src="https://bicea.org/22/bf2d92b906e54d79a2db117fdfbd02d8"></script>
+        </div>
+      </div>
+      <div class="side-ad">
+        <div class="side-ad-inner">
+          <script>
+            atOptions = { 'key' : 'bf2d92b906e54d79a2db117fdfbd02d8', 'format' : 'iframe', 'height' : 90, 'width' : 728, 'params' : {} };
+          </script>
+          <script data-cfasync="false" src="https://bicea.org/22/bf2d92b906e54d79a2db117fdfbd02d8"></script>
+        </div>
+      </div>
+    </aside>
+
+    <div class="container">
+    <header>
+      <div>
+        <h1>🎬 SyncStudio — MP4 & MP3 Audio-Video Sync</h1>
+        <p style="color: var(--muted); font-size: 0.9rem; margin-top: 4px;">
+          Fix out-of-sync audio or replace video soundtracks 100% privately in your browser.
+        </p>
+      </div>
+      <span class="badge">100% Offline • Single-File Tool</span>
+    </header>
+
+    <!-- Adsterra Top Banner Ad -->
+    <div class="ad-slot">
+      <script type="text/javascript">
+        atOptions = {
+          'key' : 'bf2d92b906e54d79a2db117fdfbd02d8',
+          'format' : 'iframe',
+          'height' : 90,
+          'width' : 728,
+          'params' : {}
+        };
+      </script>
+      <script type="text/javascript" data-cfasync="false" src="https://bicea.org/22/bf2d92b906e54d79a2db117fdfbd02d8"></script>
+    </div>
+
+    <div class="grid-2">
+      <label class="card drop-zone">
+        <input type="file" id="videoInput" accept="video/mp4,video/*" />
+        <div style="font-size: 1.6rem;">🎥</div>
+        <div style="font-weight: 700; margin-top: 4px;">1. Select MP4 Video</div>
+        <div style="font-size: 0.8rem; color: var(--muted);">Click to choose video file</div>
+        <div class="file-name" id="videoName">No video selected</div>
+      </label>
+
+      <label class="card drop-zone">
+        <input type="file" id="audioInput" accept="audio/mpeg,audio/mp3,audio/*" />
+        <div style="font-size: 1.6rem;">🎵</div>
+        <div style="font-weight: 700; margin-top: 4px;">2. Select MP3 Audio</div>
+        <div style="font-size: 0.8rem; color: var(--muted);">Click to choose audio track</div>
+        <div class="file-name" id="audioName">No audio selected</div>
+      </label>
+    </div>
+
+    <div class="card">
+      <video id="videoPlayer" controls muted playsinline></video>
+      <audio id="audioPlayer"></audio>
+
+      <div class="controls-row">
+        <div class="slider-wrap">
+          <div class="slider-label">
+            <span>Audio Offset (Sync Delay)</span>
+            <strong id="offsetVal">0 ms</strong>
+          </div>
+          <input type="range" id="offsetSlider" min="-5000" max="5000" step="50" value="0" />
+        </div>
+        <button class="btn-secondary" onclick="nudge(-100)">-100ms</button>
+        <button class="btn-secondary" onclick="nudge(100)">+100ms</button>
+        <button class="btn-secondary" onclick="resetOffset()">Reset 0ms</button>
+      </div>
+
+      <div class="controls-row">
+        <button id="playSyncBtn" disabled>▶ Play Synced Preview</button>
+        <button id="pauseSyncBtn" class="btn-secondary" disabled>⏸ Pause</button>
+        <button id="muteOrigBtn" class="btn-secondary" disabled>Original Audio: Muted</button>
+        <button id="exportBtn" class="btn-green" disabled>⬇ Record & Export Synced Video</button>
+      </div>
+      <div class="status" id="statusText">Load both an MP4 video and MP3 audio file to start syncing.</div>
+    </div>
+
+    <!-- Adsterra Native Ad -->
+    <div class="card" style="padding: 12px;">
+      <script async fetchpriority="high" data-cfasync="false" src="https://bicea.org/21/070d8054dc2332090167134d97b3ca47"></script>
+      <div id="container-070d8054dc2332090167134d97b3ca47"></div>
+    </div>
+
+    <!-- Adsterra Bottom Banner Ad -->
+    <div class="ad-slot">
+      <script type="text/javascript">
+        atOptions = {
+          'key' : 'bf2d92b906e54d79a2db117fdfbd02d8',
+          'format' : 'iframe',
+          'height' : 90,
+          'width' : 728,
+          'params' : {}
+        };
+      </script>
+      <script type="text/javascript" data-cfasync="false" src="https://bicea.org/22/bf2d92b906e54d79a2db117fdfbd02d8"></script>
+    </div>
+  </div>
+
+  <!-- Adsterra Right Y-Axis Banner Ads (3x) -->
+  <aside class="side-col right">
+    <div class="side-ad">
+      <div class="side-ad-inner">
+        <script>
+          atOptions = { 'key' : 'bf2d92b906e54d79a2db117fdfbd02d8', 'format' : 'iframe', 'height' : 90, 'width' : 728, 'params' : {} };
+        </script>
+        <script data-cfasync="false" src="https://bicea.org/22/bf2d92b906e54d79a2db117fdfbd02d8"></script>
+      </div>
+    </div>
+    <div class="side-ad">
+      <div class="side-ad-inner">
+        <script>
+          atOptions = { 'key' : 'bf2d92b906e54d79a2db117fdfbd02d8', 'format' : 'iframe', 'height' : 90, 'width' : 728, 'params' : {} };
+        </script>
+        <script data-cfasync="false" src="https://bicea.org/22/bf2d92b906e54d79a2db117fdfbd02d8"></script>
+      </div>
+    </div>
+    <div class="side-ad">
+      <div class="side-ad-inner">
+        <script>
+          atOptions = { 'key' : 'bf2d92b906e54d79a2db117fdfbd02d8', 'format' : 'iframe', 'height' : 90, 'width' : 728, 'params' : {} };
+        </script>
+        <script data-cfasync="false" src="https://bicea.org/22/bf2d92b906e54d79a2db117fdfbd02d8"></script>
+      </div>
+    </div>
+  </aside>
+  </div>
+
+  <script>
+    const videoInput = document.getElementById('videoInput');
+    const audioInput = document.getElementById('audioInput');
+    const videoPlayer = document.getElementById('videoPlayer');
+    const audioPlayer = document.getElementById('audioPlayer');
+    const offsetSlider = document.getElementById('offsetSlider');
+    const offsetVal = document.getElementById('offsetVal');
+    const playSyncBtn = document.getElementById('playSyncBtn');
+    const pauseSyncBtn = document.getElementById('pauseSyncBtn');
+    const muteOrigBtn = document.getElementById('muteOrigBtn');
+    const exportBtn = document.getElementById('exportBtn');
+    const statusText = document.getElementById('statusText');
+
+    let hasVideo = false, hasAudio = false, offsetMs = 0;
+
+    videoInput.addEventListener('change', (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      videoPlayer.src = URL.createObjectURL(f);
+      document.getElementById('videoName').textContent = f.name;
+      hasVideo = true;
+      updateReady();
+    });
+
+    audioInput.addEventListener('change', (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      audioPlayer.src = URL.createObjectURL(f);
+      document.getElementById('audioName').textContent = f.name;
+      hasAudio = true;
+      updateReady();
+    });
+
+    function updateReady() {
+      const ready = hasVideo && hasAudio;
+      playSyncBtn.disabled = !ready;
+      pauseSyncBtn.disabled = !ready;
+      muteOrigBtn.disabled = !hasVideo;
+      exportBtn.disabled = !ready;
+      if (ready) statusText.textContent = 'Ready! Adjust the millisecond slider and click Play Synced Preview.';
+    }
+
+    offsetSlider.addEventListener('input', () => {
+      offsetMs = parseInt(offsetSlider.value, 10);
+      offsetVal.textContent = `${offsetMs > 0 ? '+' : ''}${offsetMs} ms`;
+      syncAudioToVideo();
+    });
+
+    function nudge(delta) {
+      offsetMs = Math.max(-5000, Math.min(5000, offsetMs + delta));
+      offsetSlider.value = offsetMs;
+      offsetVal.textContent = `${offsetMs > 0 ? '+' : ''}${offsetMs} ms`;
+      syncAudioToVideo();
+    }
+
+    function resetOffset() {
+      offsetMs = 0;
+      offsetSlider.value = 0;
+      offsetVal.textContent = '0 ms';
+      syncAudioToVideo();
+    }
+
+    function syncAudioToVideo() {
+      if (!hasAudio) return;
+      const target = videoPlayer.currentTime + (offsetMs / 1000);
+      if (target < 0) {
+        audioPlayer.pause();
+        audioPlayer.currentTime = 0;
+      } else if (Math.abs(audioPlayer.currentTime - target) > 0.08) {
+        audioPlayer.currentTime = target;
+      }
+    }
+
+    playSyncBtn.addEventListener('click', async () => {
+      await videoPlayer.play();
+      syncAudioToVideo();
+      if (videoPlayer.currentTime + (offsetMs / 1000) >= 0) {
+        await audioPlayer.play().catch(() => {});
+      }
+    });
+
+    pauseSyncBtn.addEventListener('click', () => {
+      videoPlayer.pause();
+      audioPlayer.pause();
+    });
+
+    videoPlayer.addEventListener('seeked', syncAudioToVideo);
+    videoPlayer.addEventListener('pause', () => audioPlayer.pause());
+    videoPlayer.addEventListener('play', () => {
+      syncAudioToVideo();
+      if (videoPlayer.currentTime + (offsetMs / 1000) >= 0) {
+        audioPlayer.play().catch(() => {});
+      }
+    });
+
+    muteOrigBtn.addEventListener('click', () => {
+      videoPlayer.muted = !videoPlayer.muted;
+      muteOrigBtn.textContent = `Original Audio: ${videoPlayer.muted ? 'Muted' : 'On'}`;
+    });
+
+    exportBtn.addEventListener('click', async () => {
+      if (!videoPlayer.captureStream) {
+        statusText.textContent = 'Your browser does not support captureStream export.';
+        return;
+      }
+      statusText.textContent = 'Recording synced playback... Please let the video play through.';
+      exportBtn.disabled = true;
+
+      const vStream = videoPlayer.captureStream();
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const dest = ctx.createMediaStreamDestination();
+      const src = ctx.createMediaElementSource(audioPlayer);
+      src.connect(dest);
+      src.connect(ctx.destination);
+
+      const combined = new MediaStream([
+        ...vStream.getVideoTracks(),
+        ...dest.stream.getAudioTracks()
+      ]);
+
+      const recorder = new MediaRecorder(combined, { mimeType: 'video/webm' });
+      const chunks = [];
+      recorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
+      recorder.onstop = () => {
+        const blob = new Blob(chunks, { type: 'video/webm' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'synced_output.webm';
+        a.click();
+        statusText.textContent = 'Export complete! Downloaded synced_output.webm.';
+        exportBtn.disabled = false;
+      };
+
+      videoPlayer.currentTime = 0;
+      audioPlayer.currentTime = Math.max(0, offsetMs / 1000);
+      recorder.start();
+      await videoPlayer.play();
+      await audioPlayer.play().catch(() => {});
+      videoPlayer.onended = () => {
+        if (recorder.state === 'recording') recorder.stop();
+        videoPlayer.onended = null;
+      };
+    });
+  </script>
+</body>
+</html>
